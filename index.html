@@ -1,0 +1,315 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Oscillator Large-n Limit</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@500;600&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+/* VOICE everyday learning: a textbook figure brought to life, quiet and exact
+   IDEA Figure 7.9 as a live plate: the same axes, turning points pinned, n climbing
+   PICTURE large plot of |psi_n|^2 vs x/x_n, classical arcsine dashed, detector-smoothed line in orange
+   COLOUR white ground, near-black ink, cobalt for quantum, orange for what a detector sees
+   TYPE Space Grotesk titles + Inter text
+   LAYOUT title row with live figures, full-width plot, control bar; below, convergence chart beside notes; stacks under 760px */
+:root{color-scheme:light dark;--bg:light-dark(#ffffff,#0c0f16);--ink:light-dark(#11151c,#e9ecf2);--mute:light-dark(#5b6270,#9aa3b2);--rule:light-dark(#e3e6ec,#232a36);--panel:light-dark(#f4f6fa,#141a24);--q:light-dark(#1f4fe0,#7397ff);--s:light-dark(#e8590c,#ff8a3d)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+html,body{margin:0}
+body{background:var(--bg);color:var(--ink);font:16px/1.55 Inter,system-ui,sans-serif;overflow-x:clip}
+h1,h2{font-family:"Space Grotesk",Inter,sans-serif;letter-spacing:-.02em;line-height:1.05;margin:0}
+.band{padding:clamp(20px,3.5vw,48px) max(5vw,16px)}
+.wrap{max-width:1240px;margin:0 auto}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+
+<style>
+.top{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:16px 32px;align-items:end;margin-bottom:18px}
+h1{font-size:clamp(30px,4.2vw,46px);font-weight:600;text-wrap:balance}
+.sub{color:var(--mute);margin:8px 0 0;max-width:62ch}
+.stats{display:grid;grid-template-columns:repeat(3,auto);gap:4px 28px;text-align:right}
+.stats b{display:block;font:600 clamp(26px,3.4vw,40px)/1 "Space Grotesk",sans-serif;font-variant-numeric:tabular-nums;white-space:nowrap}
+.stats span{font-size:13px;color:var(--mute);white-space:nowrap}
+.stats .nv{color:var(--q)}
+.fig{position:relative;height:clamp(300px,52vh,520px);border-top:2px solid var(--ink)}
+.fig canvas{position:absolute;inset:0;width:100%;height:100%}
+.legend{display:flex;flex-wrap:wrap;gap:6px 22px;font-size:14px;color:var(--mute);margin:10px 0 0}
+.legend i{display:inline-block;width:22px;height:0;vertical-align:middle;margin-right:7px;border-top:3px solid}
+.lq{border-color:var(--q)!important}.lc{border-top:2px dashed var(--ink)!important}.ls{border-color:var(--s)!important}
+@media(max-width:760px){.top{grid-template-columns:minmax(0,1fr)}.stats{text-align:left;grid-template-columns:repeat(3,minmax(0,1fr))}}
+</style>
+<section class="band">
+<div class="wrap">
+  <div class="top">
+    <div>
+      <h1>Figure 7.9, with n turned up</h1>
+      <p class="sub">|ψ<sub>n</sub>(x)|² for the harmonic oscillator, plotted against x/x<sub>n</sub> so the classical turning points stay fixed while n grows.</p>
+    </div>
+    <div class="stats" aria-live="polite">
+      <div><b class="nv" id="nOut">0</b><span>quantum number n</span></div>
+      <div><b id="eOut">0.5</b><span>E<sub>n</sub> / ħω</span></div>
+      <div><b id="dOut">–</b><span>distance from classical</span></div>
+    </div>
+  </div>
+  <div class="fig" id="figBox"><canvas id="cv" role="img" aria-label="Probability density of the oscillator eigenstate compared with the classical density"></canvas></div>
+  <div class="legend">
+    <span><i class="lq"></i>|ψ<sub>n</sub>|², exact</span>
+    <span><i class="lc"></i>P<sub>cl</sub> = 1 / (π√(x<sub>n</sub>² − x²)), eq. 7.61</span>
+    <span><i class="ls"></i>what a detector of resolution Δ sees</span>
+  </div>
+</div>
+</section>
+
+<style>
+.ctl{background:var(--panel);border-block:1px solid var(--rule)}
+.row{display:grid;grid-template-columns:auto minmax(0,2fr) minmax(0,1.3fr) auto;gap:14px 28px;align-items:center}
+.btns{display:flex;gap:8px}
+button{font:600 15px Inter,sans-serif;min-height:44px;padding:0 18px;border-radius:8px;border:1.5px solid var(--ink);background:var(--bg);color:var(--ink);cursor:pointer}
+button.pri{background:var(--q);border-color:var(--q);color:#fff}
+button:hover{filter:brightness(1.08)}button:active{transform:translateY(1px)}
+button:focus-visible,input:focus-visible{outline:3px solid var(--s);outline-offset:2px}
+label.sl{display:grid;gap:2px;font-size:14px;color:var(--mute)}
+label.sl b{color:var(--ink);font-variant-numeric:tabular-nums;font-weight:600}
+input[type=range]{width:100%;height:44px;margin:0;accent-color:var(--q);background:transparent}
+#res{accent-color:var(--s)}
+.checks{display:flex;flex-direction:column;gap:4px;font-size:14px}
+.checks label{display:flex;gap:8px;align-items:center;white-space:nowrap;cursor:pointer}
+.checks input{width:18px;height:18px;accent-color:var(--q)}
+@media(max-width:860px){.row{grid-template-columns:minmax(0,1fr) minmax(0,1fr)}.btns{grid-column:1/-1}}
+@media(max-width:520px){.row{grid-template-columns:minmax(0,1fr)}}
+</style>
+<section class="band ctl" style="padding-block:14px">
+<div class="wrap row">
+  <div class="btns"><button class="pri" id="play">Pause</button><button id="reset">Restart</button></div>
+  <label class="sl" for="n">Quantum number n = <b id="nLbl">0</b><input id="n" type="range" min="0" max="400" step="1" value="0"></label>
+  <label class="sl" for="res">Detector resolution Δ = <b id="rLbl">0.030 xₙ</b><input id="res" type="range" min="0.005" max="0.1" step="0.005" value="0.03"></label>
+  <div class="checks">
+    <label><input type="checkbox" id="sm" checked>Detector view</label>
+    <label><input type="checkbox" id="cl" checked>Classical curve</label>
+  </div>
+</div>
+</section>
+
+<style>
+.two{display:grid;grid-template-columns:minmax(0,1.15fr) minmax(0,1fr);gap:28px 48px;align-items:start}
+h2{font-size:clamp(22px,2.4vw,28px);font-weight:600;margin-bottom:6px}
+.note{color:var(--mute);font-size:14px;margin:0 0 12px}
+.fig2{position:relative;height:280px;border-top:2px solid var(--ink)}
+.fig2 canvas{position:absolute;inset:0;width:100%;height:100%}
+.notes p{margin:0 0 14px;max-width:62ch}
+.notes .big{font:600 clamp(22px,2.6vw,30px)/1.1 "Space Grotesk",sans-serif;color:var(--q);white-space:nowrap}
+.foot{font-size:13px;color:var(--mute);border-top:1px solid var(--rule);padding-top:10px}
+@media(max-width:760px){.two{grid-template-columns:minmax(0,1fr)}}
+</style>
+<section class="band" style="padding-top:clamp(24px,3vw,40px)">
+<div class="wrap two">
+  <div>
+    <h2>Oscillations become invisible once they are finer than Δ</h2>
+    <p class="note">Total-variation distance between what the detector sees and what it would see for the classical particle (0 = indistinguishable, 1 = completely different). The dotted line marks where the ripple period π/(2n+1) equals Δ.</p>
+    <div class="fig2" id="fig2Box"><canvas id="cv2" role="img" aria-label="Distance from the classical distribution versus n"></canvas></div>
+  </div>
+  <div class="notes">
+    <h2>What you're watching</h2>
+    <p>ψ<sub>n</sub> has n nodes between the turning points, so |ψ<sub>n</sub>|² ripples with period π/(2n+1) in units of x<sub>n</sub>. Right now that is <span id="perOut">π/1</span>.</p>
+    <p>Its envelope already follows P<sub>cl</sub>: low in the middle where the particle moves fast, piling up near ±x<sub>n</sub> where it slows to a stop. The leakage past the turning points shrinks as n<sup>−2/3</sup> in these units.</p>
+    <p>Any real measurement averages over some width Δ. Once the period drops below Δ the ripples average out and only the envelope survives, which is the classical answer. For the book's pendulum, n ≈ 10<sup>26</sup> gives a period of about</p>
+    <p class="big">1.6 × 10<sup>−26</sup> x<sub>n</sub></p>
+    <p class="foot">ψ<sub>n</sub> computed with the normalized Hermite-function recurrence ψ<sub>k+1</sub> = √(2/(k+1)) ξ ψ<sub>k</sub> − √(k/(k+1)) ψ<sub>k−1</sub>, ξ = x√(mω/ħ), x<sub>n</sub> = √((2n+1)ħ/mω).</p>
+  </div>
+</div>
+</section>
+
+<span id="pq" style="color:var(--q);display:none"></span><span id="ps" style="color:var(--s);display:none"></span><span id="pi" style="color:var(--ink);display:none"></span><span id="pm" style="color:var(--mute);display:none"></span><span id="pr" style="color:var(--rule);display:none"></span><span id="pb" style="color:var(--bg);display:none"></span>
+
+<script>
+{
+const NMAX = 400, U = 1.6, B = 640, SUB = 8, S = B * SUB, BW = 2 * U / B, YMAX = 1.5;
+const PI4 = Math.pow(Math.PI, -0.25);
+const ca = new Float64Array(NMAX + 1), cb = new Float64Array(NMAX + 1);
+for (let k = 0; k <= NMAX; k++) { ca[k] = Math.sqrt(2 / (k + 1)); cb[k] = Math.sqrt(k / (k + 1)); }
+const us = new Float64Array(S);
+for (let i = 0; i < S; i++) us[i] = -U + (i + 0.5) * (2 * U / S);
+
+// density P(u) = xi_n |psi_n(xi)|^2, u = x/x_n
+function dens(n, out) {
+  const xn = Math.sqrt(2 * n + 1);
+  for (let i = 0; i < S; i++) {
+    const xi = us[i] * xn;
+    let p0 = PI4 * Math.exp(-(xi * xi) / 2), v = p0;
+    if (n > 0) {
+      let p1 = Math.SQRT2 * xi * p0;
+      for (let k = 1; k < n; k++) { const p2 = ca[k] * xi * p1 - cb[k] * p0; p0 = p1; p1 = p2; }
+      v = p1;
+    }
+    out[i] = xn * v * v;
+  }
+  return out;
+}
+function binsOf(d, out) {
+  for (let b = 0; b < B; b++) { let s = 0; for (let j = 0; j < SUB; j++) s += d[b * SUB + j]; out[b] = s / SUB * BW; }
+  return out;
+}
+const Fcl = u => u <= -1 ? 0 : u >= 1 ? 1 : 0.5 + Math.asin(u) / Math.PI;
+const clBins = new Float64Array(B);
+for (let b = 0; b < B; b++) { const a = -U + b * BW; clBins[b] = Fcl(a + BW) - Fcl(a); }
+
+let sigma = 0.03, kern = [];
+function makeKern() {
+  const r = Math.ceil(3 * sigma / BW); kern = []; let s = 0;
+  for (let j = -r; j <= r; j++) { const w = Math.exp(-((j * BW) ** 2) / (2 * sigma * sigma)); kern.push(w); s += w; }
+  kern = kern.map(w => w / s);
+}
+function smooth(m, out) {
+  const r = (kern.length - 1) / 2;
+  for (let b = 0; b < B; b++) { let s = 0; for (let j = -r; j <= r; j++) { const k = b + j; if (k >= 0 && k < B) s += m[k] * kern[j + r]; } out[b] = s; }
+  return out;
+}
+let clSm = new Float64Array(B);
+const tv = (a, c) => { let s = 0; for (let b = 0; b < B; b++) s += Math.abs(a[b] - c[b]); return s / 2; };
+
+const cur = new Float64Array(S), curB = new Float64Array(B), curSm = new Float64Array(B);
+const scr = new Float64Array(S), scrB = new Float64Array(B), scrSm = new Float64Array(B);
+let dist = new Float64Array(NMAX + 1).fill(NaN);
+function resetSigma() { makeKern(); smooth(clBins, clSm); dist.fill(NaN); }
+resetSigma();
+
+const $ = id => document.getElementById(id);
+const cv = $('cv'), cv2 = $('cv2'), ctx = cv.getContext('2d'), ctx2 = cv2.getContext('2d');
+let col = {};
+function readCols() { for (const [k, id] of [['q','pq'],['s','ps'],['i','pi'],['m','pm'],['r','pr'],['b','pb']]) col[k] = getComputedStyle($(id)).color; }
+readCols();
+function alpha(c, a) { const m = c.match(/[\d.]+/g); return m ? `rgba(${m[0]},${m[1]},${m[2]},${a})` : c; }
+
+function fit(c) {
+  const r = c.getBoundingClientRect(), dpr = window.devicePixelRatio || 1;
+  const w = Math.max(1, Math.round(r.width * dpr)), h = Math.max(1, Math.round(r.height * dpr));
+  if (c.width !== w || c.height !== h) { c.width = w; c.height = h; }
+  const g = c.getContext('2d'); g.setTransform(dpr, 0, 0, dpr, 0, 0);
+  return [r.width, r.height];
+}
+
+let n = 0, shownN = -1, showSm = true, showCl = true;
+function compute() { dens(n, cur); binsOf(cur, curB); smooth(curB, curSm); dist[n] = tv(curSm, clSm); shownN = n; }
+
+function draw() {
+  const [W, H] = fit(cv), g = ctx;
+  const L = 44, R = 14, T = 14, Bm = 30, pw = W - L - R, ph = H - T - Bm;
+  const X = u => L + (u + U) / (2 * U) * pw, Y = p => T + ph - p / YMAX * ph;
+  g.clearRect(0, 0, W, H);
+  g.font = '13px Inter, sans-serif'; g.lineWidth = 1;
+  for (const p of [0.5, 1, 1.5]) { g.strokeStyle = col.r; g.beginPath(); g.moveTo(L, Y(p)); g.lineTo(L + pw, Y(p)); g.stroke(); g.fillStyle = col.m; g.textAlign = 'right'; g.textBaseline = 'middle'; g.fillText(p.toFixed(1), L - 8, Y(p)); }
+  g.fillText('0', L - 8, Y(0));
+  g.setLineDash([3, 4]); g.strokeStyle = col.m;
+  for (const u of [-1, 1]) { g.beginPath(); g.moveTo(X(u), T); g.lineTo(X(u), T + ph); g.stroke(); }
+  g.setLineDash([]);
+  g.strokeStyle = col.i; g.beginPath(); g.moveTo(L, T + ph + .5); g.lineTo(L + pw, T + ph + .5); g.stroke();
+  g.fillStyle = col.i; g.textAlign = 'center'; g.textBaseline = 'top';
+  g.fillText('−xₙ', X(-1), T + ph + 8); g.fillText('0', X(0), T + ph + 8); g.fillText('xₙ', X(1), T + ph + 8);
+  g.textAlign = 'left'; g.fillStyle = col.m; g.fillText('P(x) · xₙ', L + 6, T + 2);
+
+  g.save(); g.beginPath(); g.rect(L, T, pw, ph); g.clip();
+  // quantum
+  g.beginPath(); g.moveTo(X(us[0]), Y(0));
+  for (let i = 0; i < S; i++) g.lineTo(X(us[i]), Y(cur[i]));
+  g.lineTo(X(us[S - 1]), Y(0)); g.closePath();
+  g.fillStyle = alpha(col.q, 0.16); g.fill();
+  g.beginPath();
+  for (let i = 0; i < S; i++) { const x = X(us[i]), y = Y(cur[i]); i ? g.lineTo(x, y) : g.moveTo(x, y); }
+  g.strokeStyle = col.q; g.lineWidth = n > 120 ? 0.8 : 1.4; g.stroke();
+  // classical
+  if (showCl) {
+    g.beginPath(); let first = true;
+    for (let j = 1; j < 600; j++) { const th = -Math.PI / 2 + j * Math.PI / 600, u = Math.sin(th), p = 1 / (Math.PI * Math.cos(th));
+      const x = X(u), y = Math.max(Y(p), T - 4); first ? g.moveTo(x, y) : g.lineTo(x, y); first = false; }
+    g.setLineDash([7, 5]); g.strokeStyle = col.i; g.lineWidth = 1.8; g.stroke(); g.setLineDash([]);
+  }
+  // detector view
+  if (showSm) {
+    g.beginPath();
+    for (let b = 0; b < B; b++) { const x = X(-U + (b + .5) * BW), y = Y(curSm[b] / BW); b ? g.lineTo(x, y) : g.moveTo(x, y); }
+    g.strokeStyle = col.b; g.lineWidth = 6; g.stroke();
+    g.strokeStyle = col.s; g.lineWidth = 3; g.stroke();
+  }
+  g.restore();
+}
+
+function draw2() {
+  const [W, H] = fit(cv2), g = ctx2;
+  const L = 40, R = 12, T = 14, Bm = 30, pw = W - L - R, ph = H - T - Bm;
+  let ymax = 0.1; for (let k = 0; k <= NMAX; k++) if (dist[k] > ymax) ymax = dist[k];
+  ymax = Math.ceil(ymax * 10) / 10;
+  const X = k => L + k / NMAX * pw, Y = d => T + ph - d / ymax * ph;
+  g.clearRect(0, 0, W, H); g.font = '13px Inter, sans-serif'; g.lineWidth = 1;
+  const step = ymax > 0.4 ? 0.2 : 0.1;
+  for (let d = 0; d <= ymax + 1e-9; d += step) { g.strokeStyle = col.r; g.beginPath(); g.moveTo(L, Y(d)); g.lineTo(L + pw, Y(d)); g.stroke(); g.fillStyle = col.m; g.textAlign = 'right'; g.textBaseline = 'middle'; g.fillText(d.toFixed(1), L - 8, Y(d)); }
+  g.textAlign = 'center'; g.textBaseline = 'top'; g.fillStyle = col.m;
+  const ticks = W < 520 ? [0, 200, 400] : [0, 100, 200, 300, 400];
+  for (const k of ticks) g.fillText(k, X(k), T + ph + 8);
+  g.textAlign = 'right'; g.fillText('n', L + pw, T + ph + 8 - 0);
+  const nStar = (Math.PI / sigma - 1) / 2;
+  if (nStar <= NMAX) { g.setLineDash([2, 4]); g.strokeStyle = col.s; g.beginPath(); g.moveTo(X(nStar), T); g.lineTo(X(nStar), T + ph); g.stroke(); g.setLineDash([]);
+    g.fillStyle = col.s; g.textAlign = nStar > NMAX * 0.7 ? 'right' : 'left'; g.textBaseline = 'top'; g.fillText('period = Δ', X(nStar) + (nStar > NMAX * 0.7 ? -6 : 6), T + 2); }
+  g.beginPath(); let pen = false;
+  for (let k = 0; k <= NMAX; k++) { const d = dist[k]; if (isNaN(d)) { pen = false; continue; } const x = X(k), y = Y(d); pen ? g.lineTo(x, y) : g.moveTo(x, y); pen = true; }
+  g.strokeStyle = col.q; g.lineWidth = 2; g.stroke();
+  if (!isNaN(dist[n])) { g.beginPath(); g.arc(X(n), Y(dist[n]), 5, 0, 7); g.fillStyle = col.q; g.fill(); g.strokeStyle = col.b; g.lineWidth = 2; g.stroke(); }
+}
+
+function readouts() {
+  $('nOut').textContent = n; $('nLbl').textContent = n; $('n').value = n;
+  $('eOut').textContent = (n + 0.5).toFixed(1);
+  $('dOut').textContent = isNaN(dist[n]) ? '–' : dist[n].toFixed(3);
+  $('perOut').textContent = `π/${2 * n + 1} ≈ ${(Math.PI / (2 * n + 1)).toPrecision(2)} xₙ`;
+}
+
+function render() { if (shownN !== n) compute(); draw(); draw2(); readouts(); }
+
+const reduce = matchMedia('(prefers-reduced-motion: reduce)').matches;
+let playing = !reduce, nf = reduce ? 40 : 0, last = performance.now(), dirty = true, hold = 0;
+n = Math.floor(nf);
+function setPlaying(p) { playing = p; $('play').textContent = p ? 'Pause' : 'Play'; last = performance.now(); }
+setPlaying(playing);
+
+function fillDist(budget) {
+  const t0 = performance.now(); let did = false;
+  for (let k = 0; k <= NMAX && performance.now() - t0 < budget; k++) {
+    if (!isNaN(dist[k])) continue;
+    dens(k, scr); binsOf(scr, scrB); smooth(scrB, scrSm); dist[k] = tv(scrSm, clSm); did = true;
+  }
+  return did;
+}
+
+function loop(now) {
+  const dt = Math.min(0.1, (now - last) / 1000); last = now;
+  if (playing) {
+    if (nf >= NMAX) { hold += dt; if (hold > 1.6) setPlaying(false); }
+    else { nf = Math.min(NMAX, nf + dt * (1.6 + 0.55 * nf)); const m = Math.floor(nf); if (m !== n) { n = m; dirty = true; } }
+  }
+  if (dirty) { render(); dirty = false; }
+  if (fillDist(playing ? 4 : 10)) draw2();
+  requestAnimationFrame(loop);
+}
+
+$('play').addEventListener('click', () => { if (!playing && n >= NMAX) { nf = 0; n = 0; hold = 0; dirty = true; } setPlaying(!playing); });
+$('reset').addEventListener('click', () => { nf = 0; n = 0; hold = 0; dirty = true; setPlaying(true); });
+$('n').addEventListener('input', e => { n = +e.target.value; nf = n; hold = 0; setPlaying(false); dirty = true; });
+$('res').addEventListener('input', e => { sigma = +e.target.value; $('rLbl').textContent = sigma.toFixed(3) + ' xₙ'; resetSigma(); shownN = -1; dirty = true; });
+$('sm').addEventListener('change', e => { showSm = e.target.checked; dirty = true; });
+$('cl').addEventListener('change', e => { showCl = e.target.checked; dirty = true; });
+
+const ro = new ResizeObserver(() => { dirty = true; });
+ro.observe($('figBox')); ro.observe($('fig2Box'));
+const themeObs = new MutationObserver(() => { readCols(); dirty = true; });
+themeObs.observe(document.documentElement, { attributes: true, attributeFilter: ['data-theme'] });
+matchMedia('(prefers-color-scheme: dark)').addEventListener('change', () => { readCols(); dirty = true; });
+
+render();
+requestAnimationFrame(loop);
+}
+</script>
+</body>
+</html>
