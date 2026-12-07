@@ -47,12 +47,13 @@ h1{font-size:clamp(30px,4.2vw,46px);font-weight:600;text-wrap:balance}
   <div class="top">
     <div>
       <h1>Figure 7.9, with n turned up</h1>
-      <p class="sub">|ψ<sub>n</sub>(x)|² for the harmonic oscillator, plotted against x/x<sub>n</sub> so the classical turning points stay fixed while n grows.</p>
+      <p class="sub">|ψ<sub>n</sub>(x)|² for a single oscillator as n increases. Higher n means higher energy, so the turning points move outward: x<sub>n</sub> = √((2n+1)ħ/mω) ∝ √n. To compare every n on one plot, the horizontal axis is x/x<sub>n</sub>, which puts the turning points at ±1.</p>
+      <p class="sub">Distance from classical, D, measures how well a position measurement with resolution Δ could tell the quantum and classical particles apart. It compares the orange curve with the classical curve blurred by the same Δ, and is the largest difference in probability the two give for finding the particle in any region: 1 means completely different, 0 means indistinguishable. Full definition below the plot.</p>
     </div>
     <div class="stats" aria-live="polite">
       <div><b class="nv" id="nOut">0</b><span>quantum number n</span></div>
       <div><b id="eOut">0.5</b><span>E<sub>n</sub> / ħω</span></div>
-      <div><b id="dOut">–</b><span>distance from classical</span></div>
+      <div><b id="dOut">–</b><span>distance from classical, D</span></div>
     </div>
   </div>
   <div class="fig" id="figBox"><canvas id="cv" role="img" aria-label="Probability density of the oscillator eigenstate compared with the classical density"></canvas></div>
@@ -109,14 +110,14 @@ h2{font-size:clamp(22px,2.4vw,28px);font-weight:600;margin-bottom:6px}
 <div class="wrap two">
   <div>
     <h2>Oscillations become invisible once they are finer than Δ</h2>
-    <p class="note">Total-variation distance between what the detector sees and what it would see for the classical particle (0 = indistinguishable, 1 = completely different). The dotted line marks where the ripple period π/(2n+1) equals Δ.</p>
+    <p class="note">D = ½ ∫ |P̃<sub>qm</sub>(x) − P̃<sub>cl</sub>(x)| dx, where P̃ is each density convolved with a Gaussian of standard deviation Δ (the total-variation distance). D is the largest difference in probability the two predict for finding the particle in any region, so 0 means no measurement at resolution Δ can tell them apart and 1 means completely different. It is unchanged by rescaling x, so the x/x<sub>n</sub> axis doesn't affect it. The dotted line marks where the ripple period π/(2n+1) equals Δ.</p>
     <div class="fig2" id="fig2Box"><canvas id="cv2" role="img" aria-label="Distance from the classical distribution versus n"></canvas></div>
   </div>
   <div class="notes">
     <h2>What you're watching</h2>
-    <p>ψ<sub>n</sub> has n nodes between the turning points, so |ψ<sub>n</sub>|² ripples with period π/(2n+1) in units of x<sub>n</sub>. Right now that is <span id="perOut">π/1</span>.</p>
+    <p>ψ<sub>n</sub> has n nodes between the turning points, so |ψ<sub>n</sub>|² ripples with period π/(2n+1) in units of x<sub>n</sub>. Right now that is <span id="perOut">π/1</span>. In physical units the period is πx<sub>n</sub>/(2n+1) ∝ n<sup>−1/2</sup>: the classically allowed region widens as √n while the ripples get finer.</p>
     <p>Its envelope already follows P<sub>cl</sub>: low in the middle where the particle moves fast, piling up near ±x<sub>n</sub> where it slows to a stop. The leakage past the turning points shrinks as n<sup>−2/3</sup> in these units.</p>
-    <p>Any real measurement averages over some width Δ. Once the period drops below Δ the ripples average out and only the envelope survives, which is the classical answer. For the book's pendulum, n ≈ 10<sup>26</sup> gives a period of about</p>
+    <p>Any real measurement averages over some width Δ. Once the period drops below Δ the ripples average out and only the envelope survives, which is the classical answer. Here Δ is a fixed fraction of x<sub>n</sub>. A detector with fixed physical resolution has Δ/x<sub>n</sub> ∝ n<sup>−1/2</sup>, which still shrinks more slowly than the period (∝ 1/n), so the conclusion holds, just at larger n.</p><p> For the book's pendulum, n ≈ 10<sup>26</sup> gives a period of about</p>
     <p class="big">1.6 × 10<sup>−26</sup> x<sub>n</sub></p>
     <p class="foot">ψ<sub>n</sub> computed with the normalized Hermite-function recurrence ψ<sub>k+1</sub> = √(2/(k+1)) ξ ψ<sub>k</sub> − √(k/(k+1)) ψ<sub>k−1</sub>, ξ = x√(mω/ħ), x<sub>n</sub> = √((2n+1)ħ/mω).</p>
   </div>
@@ -208,7 +209,8 @@ function draw() {
   g.setLineDash([]);
   g.strokeStyle = col.i; g.beginPath(); g.moveTo(L, T + ph + .5); g.lineTo(L + pw, T + ph + .5); g.stroke();
   g.fillStyle = col.i; g.textAlign = 'center'; g.textBaseline = 'top';
-  g.fillText('−xₙ', X(-1), T + ph + 8); g.fillText('0', X(0), T + ph + 8); g.fillText('xₙ', X(1), T + ph + 8);
+  g.fillText('−1', X(-1), T + ph + 8); g.fillText('0', X(0), T + ph + 8); g.fillText('1', X(1), T + ph + 8);
+  g.textAlign = 'right'; g.fillStyle = col.m; g.fillText('x / xₙ', L + pw, T + ph + 8);
   g.textAlign = 'left'; g.fillStyle = col.m; g.fillText('P(x) · xₙ', L + 6, T + 2);
 
   g.save(); g.beginPath(); g.rect(L, T, pw, ph); g.clip();
