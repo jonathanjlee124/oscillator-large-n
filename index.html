@@ -9,7 +9,7 @@
 <link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@500;600&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
 <style>
 /* VOICE everyday learning: a textbook figure brought to life, quiet and exact
-   IDEA Figure 7.9 as a live plate: the same axes, turning points pinned, n climbing
+   IDEA Figure 7.9 as a live plate: rescaled axes so every n fits, n climbing
    PICTURE large plot of |psi_n|^2 vs x/x_n, classical arcsine dashed, detector-smoothed line in orange
    COLOUR white ground, near-black ink, cobalt for quantum, orange for what a detector sees
    TYPE Space Grotesk titles + Inter text
@@ -111,13 +111,13 @@ h2{font-size:clamp(22px,2.4vw,28px);font-weight:600;margin-bottom:6px}
 <div class="wrap two">
   <div>
     <h2>Oscillations become invisible once they are finer than Δ</h2>
-    <p class="note">D = ½ ∫ |P̃<sub>qm</sub>(x) − P̃<sub>cl</sub>(x)| dx, where P̃ is each density convolved with a Gaussian of standard deviation Δ (the total-variation distance). D is the largest difference in probability the two predict for finding the particle in any region, so 0 means no measurement at resolution Δ can tell them apart and 1 means completely different. It is unchanged by rescaling x, so the x/x<sub>n</sub> axis doesn't affect it. The dotted line marks where the ripple period π/(2n+1) equals Δ.</p>
+    <p class="note">D = ½ ∫ |P̃<sub>qm</sub>(x) − P̃<sub>cl</sub>(x)| dx, where P̃ is each density convolved with a Gaussian of standard deviation Δ (the total-variation distance). D is the largest difference in probability the two predict for finding the particle in any region, so 0 means no measurement at resolution Δ can tell them apart and 1 means completely different. It is unchanged by rescaling x, so the x/x<sub>n</sub> axis doesn't affect it. The dotted line marks where the central ripple period π/(2n+1) equals Δ.</p>
     <div class="fig2" id="fig2Box"><canvas id="cv2" role="img" aria-label="Distance from the classical distribution versus n"></canvas></div>
   </div>
   <div class="notes">
     <h2>What you're watching</h2>
-    <p>ψ<sub>n</sub> has n nodes between the turning points, so |ψ<sub>n</sub>|² ripples with period π/(2n+1) in units of x<sub>n</sub>. Right now that is <span id="perOut">π/1</span>. In physical units the period is πx<sub>n</sub>/(2n+1) ∝ n<sup>−1/2</sup>: the classically allowed region widens as √n while the ripples get finer.</p>
-    <p>Its envelope already follows P<sub>cl</sub>: low in the middle where the particle moves fast, piling up near ±x<sub>n</sub> where it slows to a stop. The leakage past the turning points shrinks as n<sup>−2/3</sup> in these units.</p>
+    <p>ψ<sub>n</sub> has n nodes between the turning points, so |ψ<sub>n</sub>|² ripples. Near the centre the period is π/(2n+1) in units of x<sub>n</sub> (it lengthens toward the turning points). Right now that is <span id="perOut">π/1</span>. In physical units the central period is πx<sub>n</sub>/(2n+1) ∝ n<sup>−1/2</sup>: the classically allowed region widens as √n while the ripples get finer.</p>
+    <p>Its envelope already follows P<sub>cl</sub>: low in the middle where the particle moves fast, piling up near ±x<sub>n</sub> where it slows to a stop. How far it leaks past the turning points shrinks as n<sup>−2/3</sup> in units of x<sub>n</sub>.</p>
     <p>Any real measurement averages over some width Δ. Once the period drops below Δ the ripples average out and only the envelope survives, which is the classical answer. Here Δ is a fixed fraction of x<sub>n</sub>. A detector with fixed physical resolution has Δ/x<sub>n</sub> ∝ n<sup>−1/2</sup>, which still shrinks more slowly than the period (∝ 1/n), so the conclusion holds, just at larger n.</p><p> For the book's pendulum, n ≈ 10<sup>26</sup> gives a period of about</p>
     <p class="big">1.6 × 10<sup>−26</sup> x<sub>n</sub></p>
     <p class="foot">ψ<sub>n</sub> computed with the normalized Hermite-function recurrence ψ<sub>k+1</sub> = √(2/(k+1)) ξ ψ<sub>k</sub> − √(k/(k+1)) ψ<sub>k−1</sub>, ξ = x√(mω/ħ), x<sub>n</sub> = √((2n+1)ħ/mω).</p>
