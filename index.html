@@ -28,10 +28,11 @@ h1,h2{font-family:"Space Grotesk",Inter,sans-serif;letter-spacing:-.02em;line-he
 <body>
 
 <style>
-.top{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:16px 32px;align-items:end;margin-bottom:18px}
+.top{display:grid;gap:14px;margin-bottom:18px}
 h1{font-size:clamp(30px,4.2vw,46px);font-weight:600;text-wrap:balance}
-.sub{color:var(--mute);margin:8px 0 0;max-width:62ch}
-.stats{display:grid;grid-template-columns:repeat(3,auto);gap:4px 28px;text-align:right}
+.caps{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px 40px}
+.sub{color:var(--mute);margin:0}
+.stats{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px 40px;border-top:1px solid var(--rule);padding-top:14px}
 .stats b{display:block;font:600 clamp(26px,3.4vw,40px)/1 "Space Grotesk",sans-serif;font-variant-numeric:tabular-nums;white-space:nowrap}
 .stats span{font-size:13px;color:var(--mute);white-space:nowrap}
 .stats .nv{color:var(--q)}
@@ -40,13 +41,13 @@ h1{font-size:clamp(30px,4.2vw,46px);font-weight:600;text-wrap:balance}
 .legend{display:flex;flex-wrap:wrap;gap:6px 22px;font-size:14px;color:var(--mute);margin:10px 0 0}
 .legend i{display:inline-block;width:22px;height:0;vertical-align:middle;margin-right:7px;border-top:3px solid}
 .lq{border-color:var(--q)!important}.lc{border-top:2px dashed var(--ink)!important}.ls{border-color:var(--s)!important}
-@media(max-width:760px){.top{grid-template-columns:minmax(0,1fr)}.stats{text-align:left;grid-template-columns:repeat(3,minmax(0,1fr))}}
+@media(max-width:760px){.caps{grid-template-columns:minmax(0,1fr)}.stats{gap:8px 16px}.stats span{white-space:normal}}
 </style>
 <section class="band">
 <div class="wrap">
   <div class="top">
-    <div>
-      <h1>Figure 7.9, with n turned up</h1>
+    <h1>Figure 7.9, with n turned up</h1>
+    <div class="caps">
       <p class="sub">|ψ<sub>n</sub>(x)|² for a single oscillator as n increases. Higher n means higher energy, so the turning points move outward: x<sub>n</sub> = √((2n+1)ħ/mω) ∝ √n. To compare every n on one plot, the horizontal axis is x/x<sub>n</sub>, which puts the turning points at ±1.</p>
       <p class="sub">Distance from classical, D, measures how well a position measurement with resolution Δ could tell the quantum and classical particles apart. It compares the orange curve with the classical curve blurred by the same Δ, and is the largest difference in probability the two give for finding the particle in any region: 1 means completely different, 0 means indistinguishable. Full definition below the plot.</p>
     </div>
