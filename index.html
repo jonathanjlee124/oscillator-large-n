@@ -242,7 +242,7 @@ function draw() {
 
 function draw2() {
   const [W, H] = fit(cv2), g = ctx2;
-  const L = 40, R = 12, T = 14, Bm = 30, pw = W - L - R, ph = H - T - Bm;
+  const L = 62, R = 18, T = 14, Bm = 50, pw = W - L - R, ph = H - T - Bm;
   let ymax = 0.1; for (let k = 0; k <= NMAX; k++) if (dist[k] > ymax) ymax = dist[k];
   ymax = Math.ceil(ymax * 10) / 10;
   const X = k => L + k / NMAX * pw, Y = d => T + ph - d / ymax * ph;
@@ -252,7 +252,9 @@ function draw2() {
   g.textAlign = 'center'; g.textBaseline = 'top'; g.fillStyle = col.m;
   const ticks = W < 520 ? [0, 200, 400] : [0, 100, 200, 300, 400];
   for (const k of ticks) g.fillText(k, X(k), T + ph + 8);
-  g.textAlign = 'right'; g.fillText('n', L + pw, T + ph + 8 - 0);
+  g.fillStyle = col.i; g.textAlign = 'center'; g.fillText('quantum number n', L + pw / 2, T + ph + 28);
+  g.save(); g.translate(16, T + ph / 2); g.rotate(-Math.PI / 2); g.textBaseline = 'middle';
+  g.fillText('distance from classical, D', 0, 0); g.restore();
   const nStar = (Math.PI / sigma - 1) / 2;
   if (nStar <= NMAX) { g.setLineDash([2, 4]); g.strokeStyle = col.s; g.beginPath(); g.moveTo(X(nStar), T); g.lineTo(X(nStar), T + ph); g.stroke(); g.setLineDash([]);
     g.fillStyle = col.s; g.textAlign = nStar > NMAX * 0.7 ? 'right' : 'left'; g.textBaseline = 'top'; g.fillText('period = Δ', X(nStar) + (nStar > NMAX * 0.7 ? -6 : 6), T + 2); }
